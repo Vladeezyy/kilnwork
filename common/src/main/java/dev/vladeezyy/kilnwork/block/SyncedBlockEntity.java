@@ -1,7 +1,7 @@
 package dev.vladeezyy.kilnwork.block;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.util.ProblemReporter;
@@ -47,7 +47,7 @@ public class SyncedBlockEntity extends BlockEntity {
   }
 
   @Override
-  public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+  public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
     try (ProblemReporter.ScopedCollector problems = new ProblemReporter.ScopedCollector(problemPath(), LOG)) {
       TagValueOutput output = TagValueOutput.createWithContext(problems, registries);
       saveSynced(output);

@@ -2,7 +2,7 @@ package dev.vladeezyy.kilnwork.util;
 
 import com.mojang.serialization.Dynamic;
 import net.minecraft.SharedConstants;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
@@ -27,7 +27,7 @@ public final class LegacyItemStacks {
   }
 
   /** Parses a stack of either format, empty if invalid */
-  public static ItemStack parse(HolderLookup.Provider registries, CompoundTag tag) {
+  public static ItemStack parse(HolderGetter.Provider registries, CompoundTag tag) {
     if (isLegacy(tag)) {
       Tag fixed = DataFixers.getDataFixer().update(References.ITEM_STACK, new Dynamic<>(NbtOps.INSTANCE, tag),
         DATA_VERSION_1_20_1, SharedConstants.getCurrentVersion().dataVersion().version()).getValue();

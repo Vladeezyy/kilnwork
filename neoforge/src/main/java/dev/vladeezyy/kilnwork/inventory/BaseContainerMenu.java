@@ -76,12 +76,12 @@ public class BaseContainerMenu<T extends BlockEntity> extends AbstractContainerM
     int start = slots.size();
     for (int row = 0; row < 3; row++) {
       for (int column = 0; column < 9; column++) {
-        addSlot(new Slot(inv, column + row * 9 + 9, xOffset + column * 18, yOffset + row * 18));
+        addSlot(new Slot(inv, column + row * 9 + 9, xOffset + column * 18, yOffset + row * 18, Slot.Section.INVENTORY));
       }
     }
     yOffset += 58;
     for (int column = 0; column < 9; column++) {
-      addSlot(new Slot(inv, column, xOffset + column * 18, yOffset));
+      addSlot(new Slot(inv, column, xOffset + column * 18, yOffset, Slot.Section.HOTBAR));
     }
     playerInventoryStart = start;
   }
@@ -176,7 +176,7 @@ public class BaseContainerMenu<T extends BlockEntity> extends AbstractContainerM
   }
 
   /**
-   * Block entity of a client menu from the position in the buffer ({@code player.openMenu(menu, pos)})
+   * Block entity of a client menu from the position in the buffer (written by {@code InventoryBlock.openGui})
    * @return the block entity, or null if missing or of another class
    */
   @Nullable

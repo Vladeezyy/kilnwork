@@ -1,7 +1,9 @@
 package dev.vladeezyy.kilnwork.block;
 
+import dev.vladeezyy.kilnwork.platform.KilnworkPlatform;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
@@ -31,8 +33,8 @@ public abstract class InventoryBlock extends Block implements EntityBlock {
   protected InteractionResult openGui(BlockState state, Level level, BlockPos pos, Player player) {
     if (!level.isClientSide()) {
       MenuProvider menu = getMenuProvider(state, level, pos);
-      if (menu != null) {
-        player.openMenu(menu, pos);
+      if (menu != null && player instanceof ServerPlayer serverPlayer) {
+        KilnworkPlatform.get().openMenu(serverPlayer, menu, buffer -> buffer.writeBlockPos(pos));
       }
       return InteractionResult.CONSUME;
     }

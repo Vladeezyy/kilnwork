@@ -7,6 +7,7 @@ import dev.vladeezyy.kilnwork.neoforge.fluid.NeoFluidHandlers;
 import dev.vladeezyy.kilnwork.platform.KilnworkPlatform;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -14,6 +15,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.CreativeModeTab;
@@ -27,6 +30,8 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.SoundActions;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.registries.datamaps.builtin.FluidTemperature;
+import net.neoforged.neoforge.registries.datamaps.builtin.NeoForgeDataMaps;
 
 import javax.annotation.Nullable;
 import java.util.function.Consumer;
@@ -55,29 +60,31 @@ public class NeoForgePlatform implements KilnworkPlatform {
 
   @Override
   public String fluidDescriptionId(Fluid fluid) {
-    return fluid.getFluidType().getDescriptionId();
+    return fluid.getDescriptionId();
   }
 
   @Override
   public int fluidTemperature(FluidStack fluid) {
-    return fluid.getFluid().getFluidType().getTemperature(NeoFluidHandlers.toNeo(fluid));
+    // since 26.4 a data map; fluids without a value are as warm as water
+    FluidTemperature temperature = BuiltInRegistries.FLUID.wrapAsHolder(fluid.getFluid()).getData(NeoForgeDataMaps.FLUID_TEMPERATURES);
+    return temperature == null ? FluidTemperature.WATER_TEMPERATURE : temperature.kelvin();
   }
 
   @Override
   public int fluidLightLevel(FluidStack fluid) {
-    return fluid.getFluid().getFluidType().getLightLevel(NeoFluidHandlers.toNeo(fluid));
+    return fluid.getFluid().getLightEmission();
   }
 
   @Nullable
   @Override
   public SoundEvent fluidFillSound(FluidStack fluid) {
-    return fluid.getFluid().getFluidType().getSound(NeoFluidHandlers.toNeo(fluid), SoundActions.BUCKET_FILL);
+    return fluid.getFluid().getPickupSound().orElse(null);
   }
 
   @Nullable
   @Override
   public SoundEvent fluidEmptySound(FluidStack fluid) {
-    return fluid.getFluid().getFluidType().getSound(NeoFluidHandlers.toNeo(fluid), SoundActions.BUCKET_EMPTY);
+    return fluid.getFluid().getSound(SoundActions.BUCKET_EMPTY);
   }
 
   @Nullable
@@ -124,7 +131,30 @@ public class NeoForgePlatform implements KilnworkPlatform {
 
   @Override
   public void openMenu(ServerPlayer player, MenuProvider provider, Consumer<RegistryFriendlyByteBuf> extraData) {
-    player.openMenu(provider, extraData);
+    // since 26.4 the provider writes the data for the client
+    player.openMenu(new MenuProvider() {
+      @Override
+      public Component getDisplayName() {
+        return provider.getDisplayName();
+      }
+
+      @Nullable
+      @Override
+      public AbstractContainerMenu createMenu(int id, Inventory inventory, Player opener) {
+        return provider.createMenu(id, inventory, opener);
+      }
+
+      @Override
+      public boolean shouldTriggerClientSideContainerClosingOnOpen() {
+        return provider.shouldTriggerClientSideContainerClosingOnOpen();
+      }
+
+      @Override
+      public void writeClientSideData(ServerPlayer opener, AbstractContainerMenu menu, RegistryFriendlyByteBuf buffer) {
+        provider.writeClientSideData(opener, menu, buffer);
+        extraData.accept(buffer);
+      }
+    });
   }
 
   @Override

@@ -12,7 +12,12 @@ import net.minecraft.world.item.ItemStack;
  */
 public class ContainerSlot extends Slot {
   public ContainerSlot(Container container, int index, int x, int y) {
-    super(container, index, x, y);
+    this(container, index, x, y, Section.CONTAINER);
+  }
+
+  /** @param section  group of the slot for the narrator and the Tab order */
+  public ContainerSlot(Container container, int index, int x, int y, Section section) {
+    super(container, index, x, y, section);
   }
 
   @Override

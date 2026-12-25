@@ -136,9 +136,9 @@ public final class FluidTransferHelper {
     }
 
     // buckets without a fluid handler, such as fish buckets
-    if (held.getItem() instanceof BucketItem bucket && bucket.content != Fluids.EMPTY) {
+    if (held.getItem() instanceof BucketItem bucket && bucket.getContent() != Fluids.EMPTY) {
       if (!level.isClientSide()) {
-        Fluid fluid = bucket.content;
+        Fluid fluid = bucket.getContent();
         FluidStack stack = new FluidStack(fluid, FluidStack.BUCKET_VOLUME);
         if (tank.fill(stack, FluidAction.SIMULATE) == FluidStack.BUCKET_VOLUME) {
           tank.fill(stack.copy(), FluidAction.EXECUTE);

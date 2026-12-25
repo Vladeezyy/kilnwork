@@ -4,8 +4,8 @@
 
 **A small library mod for NeoForge: fluid gauges, fluid shapes and rendering for block entities, registration helpers.**
 
-[![Minecraft 1.21.1](https://img.shields.io/badge/Minecraft-1.21.1-3c8527)](https://www.minecraft.net)
-[![NeoForge 21.1](https://img.shields.io/badge/NeoForge-21.1.197%2B-e0682b)](https://neoforged.net)
+[![Minecraft 26.4](https://img.shields.io/badge/Minecraft-26.4-3c8527)](https://www.minecraft.net)
+[![NeoForge 26.4](https://img.shields.io/badge/NeoForge-26.4.0.34%2B-e0682b)](https://neoforged.net)
 [![License LGPL-3.0](https://img.shields.io/badge/license-LGPL--3.0-blue)](LICENSE)
 
 Kilnwork is the library behind [Ceramics for 1.21](https://github.com/Vladeezyy/ceramics-1.21). It is built from the
@@ -45,7 +45,7 @@ Mantle has no release for newer Minecraft versions. Players do not install it se
 ```bash
 ./gradlew publishToMavenLocal
 ```
-Then in the mod: `implementation "dev.vladeezyy:kilnwork:1.21.1-1.0.0"` from `mavenLocal()`, plus `jarJar` to ship it.
+Then in the mod: `implementation "dev.vladeezyy:kilnwork:26.4.1-2.0.0"` (Fabric: `kilnwork-fabric`) from `mavenLocal()`, plus `jarJar` to ship it.
 
 ## Languages
 

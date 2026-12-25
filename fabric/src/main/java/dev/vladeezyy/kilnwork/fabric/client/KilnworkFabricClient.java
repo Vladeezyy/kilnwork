@@ -8,16 +8,11 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
-import net.minecraft.client.gui.screens.MenuScreens;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.inventory.MenuAccess;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.packs.PackType;
-import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.MenuType;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityType;
 
 import java.util.List;
 
@@ -31,7 +26,7 @@ public class KilnworkFabricClient implements ClientModInitializer {
   @Override
   public void onInitializeClient() {
     KilnworkClient.init();
-    HudElementRegistry.addLast(dev.vladeezyy.kilnwork.Kilnwork.id("gauge_tooltip"), (graphics, deltaTracker) -> KilnworkClient.renderGaugeTooltip(graphics));
+    HudElementRegistry.addLast(dev.vladeezyy.kilnwork.Kilnwork.id("gauge_tooltip"), graphics -> KilnworkClient.renderGaugeTooltip(graphics));
     register();
   }
 
@@ -55,14 +50,13 @@ public class KilnworkFabricClient implements ClientModInitializer {
     }
   }
 
-  @SuppressWarnings("unchecked")
-  private static <B extends BlockEntity, S extends net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState> void registerRenderer(ClientLoaderHooks.Renderer<B, S> renderer) {
-    BlockEntityRenderers.register((BlockEntityType<? extends B>) renderer.type().get(), renderer.provider());
+  /** Since 26.4 renderers and screens are client registries, keyed by the id of their type */
+  private static void registerRenderer(ClientLoaderHooks.Renderer<?, ?> renderer) {
+    Registry.register(BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(renderer.type().get()), renderer.provider());
   }
 
-  @SuppressWarnings("unchecked")
-  private static <M extends AbstractContainerMenu, S extends Screen & MenuAccess<M>> void registerScreen(ClientLoaderHooks.ScreenFactory<M, S> screen) {
-    MenuScreens.register((MenuType<? extends M>) screen.type().get(), screen.constructor());
+  private static void registerScreen(ClientLoaderHooks.ScreenFactory<?, ?> screen) {
+    Registry.register(BuiltInClientRegistries.MENU_SCREEN, BuiltInRegistries.MENU.getKey(screen.type().get()), screen.constructor());
   }
 
   private static <P extends CustomPacketPayload> void registerReceiver(LoaderHooks.ClientboundPacket<P> packet) {

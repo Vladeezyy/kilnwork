@@ -9,18 +9,19 @@ import dev.vladeezyy.kilnwork.client.model.RetexturedQuads;
 import dev.vladeezyy.kilnwork.platform.ClientLoaderHooks;
 import dev.vladeezyy.kilnwork.retexture.RetexturedBlock;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLConstructModEvent;
 import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
-import net.neoforged.neoforge.client.event.RegisterItemModelsEvent;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
-import net.neoforged.neoforge.client.event.RenderGuiEvent;
+import net.neoforged.neoforge.client.event.RenderHudEvent;
+import net.neoforged.neoforge.client.registries.NeoForgeClientRegistries;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
 import java.util.List;
 import java.util.Map;
@@ -28,7 +29,6 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 
 /** Client side of Kilnwork on NeoForge: applies {@link ClientLoaderHooks} of every mod, the gauge tooltip and the retextured models */
-@SuppressWarnings({"unchecked", "rawtypes"})
 @EventBusSubscriber(modid = Kilnwork.MOD_ID, value = Dist.CLIENT)
 public final class KilnworkNeoForgeClient {
   private KilnworkNeoForgeClient() {}
@@ -36,7 +36,7 @@ public final class KilnworkNeoForgeClient {
   @SubscribeEvent
   static void construct(FMLConstructModEvent event) {
     KilnworkClient.init();
-    NeoForge.EVENT_BUS.addListener(RenderGuiEvent.Post.class, gui -> KilnworkClient.renderGaugeTooltip(gui.getGuiGraphics()));
+    NeoForge.EVENT_BUS.addListener(RenderHudEvent.Post.class, gui -> KilnworkClient.renderGaugeTooltip(gui.getGuiGraphics()));
   }
 
   @SubscribeEvent
@@ -44,28 +44,21 @@ public final class KilnworkNeoForgeClient {
     ClientLoaderHooks.reloadListeners().forEach(listener -> event.addListener(listener.id(), listener.listener()));
   }
 
+  /** Since 26.4 renderers, screens, model loaders and item model types are client registries, keyed by the id of their type */
   @SubscribeEvent
-  static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
-    for (ClientLoaderHooks.Renderer renderer : ClientLoaderHooks.renderers()) {
-      event.registerBlockEntityRenderer((net.minecraft.world.level.block.entity.BlockEntityType) renderer.type().get(), renderer.provider());
-    }
-  }
-
-  @SubscribeEvent
-  static void registerScreens(RegisterMenuScreensEvent event) {
-    for (ClientLoaderHooks.ScreenFactory screen : ClientLoaderHooks.screens()) {
-      event.register((net.minecraft.world.inventory.MenuType) screen.type().get(), screen.constructor());
-    }
-  }
-
-  @SubscribeEvent
-  static void registerLoaders(ModelEvent.RegisterLoaders event) {
-    event.register(RetexturedModelLoader.ID, RetexturedModelLoader.INSTANCE);
-  }
-
-  @SubscribeEvent
-  static void registerItemModels(RegisterItemModelsEvent event) {
-    event.register(RetexturedItemModel.ID, RetexturedItemModel.Unbaked.MAP_CODEC);
+  static void registerClient(RegisterEvent event) {
+    event.register(ClientRegistries.BLOCK_ENTITY_RENDERER, helper -> {
+      for (ClientLoaderHooks.Renderer<?, ?> renderer : ClientLoaderHooks.renderers()) {
+        helper.register(BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(renderer.type().get()), renderer.provider());
+      }
+    });
+    event.register(ClientRegistries.MENU_SCREEN, helper -> {
+      for (ClientLoaderHooks.ScreenFactory<?, ?> screen : ClientLoaderHooks.screens()) {
+        helper.register(BuiltInRegistries.MENU.getKey(screen.type().get()), screen.constructor());
+      }
+    });
+    event.register(NeoForgeClientRegistries.Keys.UNBAKED_MODEL_LOADER, helper -> helper.register(RetexturedModelLoader.ID, RetexturedModelLoader.INSTANCE));
+    event.register(ClientRegistries.ITEM_MODEL_TYPE, helper -> helper.register(RetexturedItemModel.ID, RetexturedItemModel.Unbaked.MAP_CODEC));
   }
 
   @SubscribeEvent

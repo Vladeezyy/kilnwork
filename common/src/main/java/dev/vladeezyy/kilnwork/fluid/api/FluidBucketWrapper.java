@@ -1,6 +1,8 @@
 package dev.vladeezyy.kilnwork.fluid.api;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.BucketItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.material.Fluid;
@@ -25,12 +27,17 @@ public class FluidBucketWrapper implements IFluidHandlerItem {
     }
 
     public boolean canFillFluidType(FluidStack fluid) {
-        return !fluid.getFluid().getBucket().getDefaultInstance().isEmpty() && fluid.getFluid().getBucket() != Items.AIR;
+        return bucketOf(fluid.getFluid()) != Items.AIR;
+    }
+
+    /** The filled bucket of a fluid, air if it has none (a missing id gives air too) */
+    private static Item bucketOf(Fluid fluid) {
+        return BuiltInRegistries.ITEM.getValue(fluid.getBucket());
     }
 
     public FluidStack getFluid() {
         if (container.getItem() instanceof BucketItem bucketItem) {
-            Fluid fluid = bucketItem.content;
+            Fluid fluid = bucketItem.getContent();
             return fluid == Fluids.EMPTY ? FluidStack.EMPTY : new FluidStack(fluid, BUCKET_VOLUME);
         }
         return FluidStack.EMPTY;
@@ -40,7 +47,7 @@ public class FluidBucketWrapper implements IFluidHandlerItem {
         if (fluidStack.isEmpty()) {
             container = new ItemStack(Items.BUCKET);
         } else {
-            container = new ItemStack(fluidStack.getFluid().getBucket());
+            container = new ItemStack(bucketOf(fluidStack.getFluid()));
         }
     }
 
