@@ -61,6 +61,7 @@ processResources {
             'neo_version_range'      : neo_version_range,
             'fabric_loader_version'  : fabric_loader_version,
             'fabric_version'         : fabric_version,
+            'fabric_version_min'     : fabric_version_min,
             'mod_authors'            : mod_authors,
             'mod_name'               : mod_name,
             'mod_id'                 : mod_id,

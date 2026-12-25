@@ -20,7 +20,7 @@
   "accessWidener": "kilnwork.accesswidener",
   "depends": {
     "fabricloader": ">=${fabric_loader_version}",
-    "fabric-api": ">=${fabric_version}",
+    "fabric-api": ">=${fabric_version_min}",
     "minecraft": "~26.4",
     "java": ">=${java_version}"
   }
