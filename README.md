@@ -4,6 +4,11 @@
 
 **A small library mod for NeoForge: fluid gauges, fluid shapes and rendering for block entities, registration helpers.**
 
+<p align="center">
+  <a href="https://discord.gg/FPCQumm8kn"><img src="docs/discord.png" alt="Chat with us on Discord" height="56"></a>
+  <a href="https://github.com/Vladeezyy/kilnwork/issues"><img src="docs/report-a-bug.png" alt="Report a bug" height="56"></a>
+</p>
+
 [![Minecraft 26.4](https://img.shields.io/badge/Minecraft-26.4-3c8527)](https://www.minecraft.net)
 [![NeoForge 26.4](https://img.shields.io/badge/NeoForge-26.4.0.34%2B-e0682b)](https://neoforged.net)
 [![License LGPL-3.0](https://img.shields.io/badge/license-LGPL--3.0-blue)](LICENSE)
