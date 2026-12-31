@@ -4,6 +4,11 @@
 
 **A small library mod for NeoForge: fluid gauges and rendering, retextured blocks, inventory blocks and menus, registration helpers.**
 
+<p align="center">
+  <a href="https://discord.gg/FPCQumm8kn"><img src="docs/discord.png" alt="Chat with us on Discord" height="56"></a>
+  <a href="https://github.com/Vladeezyy/kilnwork/issues"><img src="docs/report-a-bug.png" alt="Report a bug" height="56"></a>
+</p>
+
 [![Minecraft 1.21.1](https://img.shields.io/badge/Minecraft-1.21.1-3c8527)](https://www.minecraft.net)
 [![NeoForge 21.1](https://img.shields.io/badge/NeoForge-21.1.197%2B-e0682b)](https://neoforged.net)
 [![License LGPL-3.0](https://img.shields.io/badge/license-LGPL--3.0-blue)](LICENSE)
